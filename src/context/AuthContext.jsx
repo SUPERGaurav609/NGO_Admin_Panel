@@ -1,6 +1,6 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE;
+const API_BASE_URL = import.meta.env.VITE_API_BASE || (import.meta.env.DEV ? '/api' : 'http://localhost:5005/api');
 const AuthContext = createContext();
 
 export const useAuth = () => useContext(AuthContext);
@@ -55,7 +55,9 @@ export const AuthProvider = ({ children }) => {
       clearTimeout(timeout);
       
       console.log('📡 Profile response status:', res.status, res.statusText);
-      const data = await res.json();
+      const text = await res.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
       
       if (data.success) {
         console.log('✅ Profile fetched successfully');
@@ -88,7 +90,9 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({ email, password }),
         credentials: 'include',
       });
-      const data = await res.json();
+      const text = await res.text();
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch { data = {}; }
       
       if (data.success) {
         console.log('✅ Login successful');
